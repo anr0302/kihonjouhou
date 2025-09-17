@@ -1,0 +1,274 @@
+<<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基本情報学習アプリ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #333;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+        }
+        .dark-mode .theme-toggle {
+            color: #f0f0f0;
+        }
+        
+        /* Test Selection Styles */
+        .test-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .test-option {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .test-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .test-option h2 {
+            color: #2c3e50;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .test-option h3 {
+            color: #3498db;
+            margin: 0 0 1rem 0;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .test-option p {
+            color: #7f8c8d;
+            margin: 0 0 1.5rem 0;
+        }
+        
+        .start-test-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .start-test-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Dark mode adjustments */
+        .dark-mode .test-option {
+            background: #2c3e50;
+        }
+        
+        .dark-mode .test-option h2 {
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .test-option p {
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Test Selection Container -->
+    <div id="test-selection-container" class="container" style="display: none;">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>過去問を選ぶ</h1>
+                    <p class="subtitle">解きたい試験を選択してください</p>
+                </div>
+                <button id="back-to-main-from-test" class="back-button">
+                    <i class="fas fa-arrow-left"></i> メインメニューに戻る
+                </button>
+            </div>
+        </header>
+        <div class="test-selection">
+            <div class="test-option" data-test="kamoku_a">
+                <h2>2024年度 基本情報技術者試験</h2>
+                <h3>科目A</h3>
+                <p>午前問題（80分）</p>
+                <button class="start-test-btn" data-test="kamoku_a">開始</button>
+            </div>
+            <div class="test-option" data-test="kamoku_b">
+                <h2>2024年度 基本情報技術者試験</h2>
+                <h3>科目B</h3>
+                <p>午後問題（100分）</p>
+                <button class="start-test-btn" data-test="kamoku_b">開始</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Past Exams Container -->
+    <div id="past-exams-container" class="container" style="display: none;">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1 id="test-title">過去問</h1>
+                    <p class="subtitle">過去の試験問題を解いてみましょう</p>
+                    <div id="progress" class="progress-indicator">進捗: 0/20問 (正答率: 0%)</div>
+                </div>
+                <button id="back-to-test-selection" class="back-button">
+                    <i class="fas fa-arrow-left"></i> 試験選択に戻る
+                </button>
+            </div>
+        </header>
+        <div class="exam-viewer">
+            <div class="pdf-container">
+                <iframe id="pdf-viewer" src="materials/2024r06_fe_kamoku_a_qs.pdf" width="100%" height="100%"></iframe>
+            </div>
+            <div class="question-answer">
+                <div class="answer-options">
+                    <h3>解答 <span id="question-number">1</span></h3>
+                    <div class="options-grid" id="options-container">
+                        <!-- Options will be dynamically inserted here -->
+                    </div>
+                    <div class="navigation-buttons">
+                        <button id="prev-question" class="nav-button">前の問題</button>
+                        <div class="question-jump">
+                            <input type="number" id="question-input" min="1" max="20" placeholder="問題番号">
+                            <button id="jump-question" class="nav-button">移動</button>
+                        </div>
+                        <button id="next-question" class="nav-button">次の問題</button>
+                        <button id="end-exam" class="nav-button end-button">終了</button>
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topics Container -->
+    <div id="topics-container" class="container" style="display: none;">
+        <header>
+            <h1>学習トピック</h1>
+            <p class="subtitle">学びたいカテゴリーを選択してください</p>
+        </header>
+        <div class="topics-grid" id="topics-grid">
+            <!-- Topics will be dynamically inserted here -->
+        </div>
+        <button id="back-to-modes" class="back-button">← モード選択に戻る</button>
+    </div>
+
+    <!-- Mode Selection Screen -->
+    <div id="mode-selection-container" class="container">
+        <header>
+            <h1>基本情報学習アプリ</h1>
+            <p class="subtitle">学習モードを選択してください</p>
+        </header>
+        <div class="mode-options">
+            <button id="mock-test-btn" class="mode-card">
+                <i class="fas fa-clipboard-check"></i>
+                <h2>模擬試験</h2>
+                <p>本番形式のテストに挑戦</p>
+            </button>
+            <button id="past-exams-btn" class="mode-card">
+                <i class="fas fa-file-alt"></i>
+                <h2>過去問</h2>
+                <p>過去の試験問題を解く</p>
+            </button>
+            <button id="learn-topics-btn" class="mode-card">
+                <i class="fas fa-book"></i>
+                <h2>トピック学習</h2>
+                <p>カテゴリー別に学習を進める</p>
+            </button>
+            <button id="character-btn" class="mode-card">
+                <i class="fas fa-user"></i>
+                <h2>キャラクター</h2>
+                <p>あなたのキャラクターをカスタマイズ</p>
+            </button>
+        </div>
+    </div>
+
+    <!-- Level Selection Container (Initially Hidden) -->
+    <div id="level-selection-container" class="container" style="display: none;">
+        <header>
+            <h1>レベルを選択</h1>
+            <p>挑戦したいレベルを選んでください</p>
+        </header>
+        <main>
+            <div class="levels-grid" id="levels-container">
+                <!-- Levels will be added here by JavaScript -->
+            </div>
+            <button id="back-to-mode" class="back-button">戻る</button>
+        </main>
+    </div>
+
+    <!-- Quiz Container (Initially Hidden) -->
+    <div id="quiz-app-container" class="container" style="display: none;">
+        <header>
+            <h1>基本情報学習アプリ</h1>
+            <div class="level-display">
+                <span>レベル <span id="current-level">1</span></span>
+                <span class="level-progress">問題 <span id="question-number">1</span>/10</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <span id="progress-text">0/10</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="quiz-container">
+                <div class="question" id="question">
+                    問題を読み込み中...
+                </div>
+                <div class="options" id="options">
+                    <!-- 選択肢がここに動的に挿入されます -->
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback">
+                <div class="feedback-content" id="feedback-content"></div>
+                <button class="next-button" id="next-button">次へ</button>
+            </div>
+        </main>
+
+        <footer>
+            <div class="score">
+                正解数: <span id="correct-count">0</span> / <span id="total-questions">0</span>
+            </div>
+            <button id="back-to-menu" class="mode-card">← モード選択に戻る</button>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="pastExams.js"></script>
+</body>
+</html>
